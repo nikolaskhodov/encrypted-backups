@@ -92,10 +92,7 @@ ensure_repository_ready() {
   fi
 }
 
-RESTIC_OPTIONS=(
-  -o "s3.connections=${PARALLEL_JOBS}"
-  --pack-size "${PACK_SIZE_MB}"
-)
+
 
 # ------------------------------------------------------------------------------
 # Commands
@@ -143,7 +140,11 @@ do_restore() {
 
 show_help() {
   cat <<EOF
-Usage: $0 <command> [arguments...]
+Usage: $0 [-v|-vv] <command> [arguments...]
+
+Options:
+  -v                        Verbose output (shows scanning and high-level progress)
+  -vv                       Very verbose output (shows every file processed in real-time)
 
 Commands:
   backup    <source_dir> <local_repo>           Back up locally to an encrypted restic repo
@@ -174,13 +175,45 @@ EOF
 }
 
 # ------------------------------------------------------------------------------
+# Flag Parsing & Options
+# ------------------------------------------------------------------------------
+VERBOSE_FLAGS=()
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -v)
+      VERBOSE_FLAGS+=("-v")
+      shift
+      ;;
+    -vv)
+      VERBOSE_FLAGS+=("-vv")
+      shift
+      ;;
+    -h|--help|help)
+      show_help
+      exit 0
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
+if [[ -n "${VERBOSE:-}" ]]; then
+  VERBOSE_FLAGS+=("-v${VERBOSE}")
+fi
+
+RESTIC_OPTIONS=(
+  -o "s3.connections=${PARALLEL_JOBS}"
+  --pack-size "${PACK_SIZE_MB}"
+)
+if [[ ${#VERBOSE_FLAGS[@]} -gt 0 ]]; then
+  RESTIC_OPTIONS+=("${VERBOSE_FLAGS[@]}")
+fi
+
+# ------------------------------------------------------------------------------
 # CLI Dispatcher
 # ------------------------------------------------------------------------------
 case "${1:-}" in
-  -h|--help|help)
-    show_help
-    exit 0
-    ;;
 
   backup)
     [[ $# -ge 3 ]] || { echo "Usage: $0 backup <source_dir> <local_repo>" >&2; exit 1; }
