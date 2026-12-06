@@ -21,20 +21,20 @@ brew install restic gnupg
 
 # Remote backup directly to S3
 AWS_PROFILE=scaleway \
-BUCKET=googledrive \
+BUCKET=hodik-pariss \
 S3_HOST=s3.fr-par.scw.cloud \
 ./stream-backup.sh upload ~/UE/ ue-test
 
 # Remote backup with live per-file upload progress (-vv)
 AWS_PROFILE=scaleway \
-BUCKET=googledrive \
+BUCKET=hodik-pariss \
 S3_HOST=s3.fr-par.scw.cloud \
 ./stream-backup.sh -vv upload ~/UE/ ue-test
 
 # Restore from local repo or remote S3
 ./stream-backup.sh restore ./my_local_backup ./restored_screenshots
 # or from S3:
-AWS_PROFILE=scaleway BUCKET=googledrive S3_HOST=s3.fr-par.scw.cloud \
+AWS_PROFILE=scaleway BUCKET=hodik-pariss S3_HOST=s3.fr-par.scw.cloud \
 ./stream-backup.sh restore ue-test ./restored_ue
 
 # List snapshots
